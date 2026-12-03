@@ -2,7 +2,7 @@
 
 **한국어** | [English](CHANGELOG.en.md)
 
-각 버전의 APK는 [Releases](https://github.com/nunnoo58/ToggleFullChargeForGalaxy/releases)에서 받을 수 있습니다.
+v2.0 이후 각 버전의 APK는 [Releases](https://github.com/nunnoo58/ToggleFullChargeForGalaxy/releases)에서 받을 수 있습니다. v1.5.1 이하는 릴리스를 삭제해 APK를 제공하지 않으며, 변경 내역만 남겨 둡니다.
 
 ## v2.2.1 (2026-12-03)
 

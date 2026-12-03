@@ -2,7 +2,7 @@
 
 [한국어](CHANGELOG.md) | **English**
 
-The APK for each version is available on the [Releases](https://github.com/nunnoo58/ToggleFullChargeForGalaxy/releases) page.
+The APK for each version from v2.0 onward is available on the [Releases](https://github.com/nunnoo58/ToggleFullChargeForGalaxy/releases) page. Releases for v1.5.1 and earlier have been removed, so their APKs are no longer provided; only their change history is kept here.
 
 ## v2.2.1 (2026-12-03)
 
