@@ -22,6 +22,7 @@
     <string name="perm_hint">Run once from a PC over USB debugging (kept until reinstall)</string>
     <string name="copy_command">Copy command</string>
     <string name="copied">Copied</string>
+    <string name="update_available">A new version is available.</string>
     <string name="hours_label">Max duration in hours (1–24)</string>
     <string name="hours_invalid">Duration must be 1–24 hours</string>
     <string name="keep_full_option">Keep charging at full until the duration ends</string>

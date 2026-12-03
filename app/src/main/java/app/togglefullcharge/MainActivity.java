@@ -150,6 +150,8 @@ public class MainActivity extends Activity implements View.OnClickListener {
             ui.edit().putBoolean("notification_asked", true).apply();
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
         }
+
+        UpdateChecker.maybeCheck(this);
     }
 
     @Override

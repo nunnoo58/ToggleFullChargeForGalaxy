@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- 예약 실행: 정확 알람이어야 백그라운드에서 포그라운드 서비스를 시작할 수 있음. 설치 시 자동 부여 -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- 하루 한 번 GitHub에서 새 버전 확인 -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="false"

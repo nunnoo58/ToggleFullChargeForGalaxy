@@ -13,6 +13,7 @@
     <string name="perm_hint">PC에서 USB 디버깅 연결 후 1회 실행 (재설치 전까지 유지)</string>
     <string name="copy_command">명령 복사</string>
     <string name="copied">복사됨</string>
+    <string name="update_available">새 버전의 업데이트가 있습니다.</string>
     <string name="hours_label">최대 유지 시간(1~24)</string>
     <string name="hours_invalid">유지 시간은 1~24시간만 가능</string>
     <string name="keep_full_option">완충 후에도 유지 시간이 끝날 때까지 유지</string>

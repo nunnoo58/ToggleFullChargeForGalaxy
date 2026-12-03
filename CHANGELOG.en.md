@@ -4,6 +4,11 @@
 
 The APK for each version is available on the [Releases](https://github.com/nunnoo58/ToggleFullChargeForGalaxy/releases) page.
 
+## v2.2.1 (2026-12-03)
+
+- Added an update check: checks once a day when the app opens, and shows "A new version is available." at the bottom of the screen if there is one
+- Added the internet permission (INTERNET) for the update check (only reads the latest release version on GitHub)
+
 ## v2.2.0 (2026-11-25)
 
 - Added the "Run automatically on the set days and time" option: runs "Full charge this time" automatically on the chosen days and time (pick any of Mon–Sun, with Weekdays, Weekends, and Every day shown by name; pick the time with a wheel)

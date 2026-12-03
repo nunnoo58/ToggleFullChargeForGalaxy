@@ -13,6 +13,7 @@
     <string name="perm_hint">PCからUSBデバッグで接続して1回実行（再インストールまで有効）</string>
     <string name="copy_command">コマンドをコピー</string>
     <string name="copied">コピーしました</string>
+    <string name="update_available">新しいバージョンがあります。</string>
     <string name="hours_label">最大維持時間（1〜24時間）</string>
     <string name="hours_invalid">維持時間は1〜24時間で指定してください</string>
     <string name="keep_full_option">満充電後も維持時間が終わるまで維持</string>
