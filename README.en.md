@@ -10,10 +10,12 @@ An app that mimics the Mac's "Charge to Full Now" feature on Galaxy devices. Tap
 - Tested on: Galaxy S23, S26 (One UI 9), Galaxy Tab S8+ (One UI 8)
 - The app is available in Korean, English, and Japanese. Choose the language from the menu (≡) → Languages... By default it follows the phone's language, and it uses English for other languages.
 
-## Latest version: v2.2.1
+## Latest version: v2.3.0
 
-- Added an update check: checks once a day when the app opens, and shows "A new version is available." at the bottom of the screen if there is one
-- Added the internet permission (INTERNET) for the update check (only reads the latest release version on GitHub)
+- Added the "Notify when a charger is connected" option (on by default): when you connect a charger, you can lift or restore the limit right from the notification ("Lift limit" while limited, "Restore limit" while lifted, no button at 100%)
+- Merged the app's notifications into one: it changes with the state to "Waiting for a charger", "Limited to 80%", or "Charging to 100%", and its text shows the battery level and details, such as "Battery 92% · Charger connected" (the restore button is renamed from "Restore limit now" to "Restore limit")
+- The app now stays running to detect charger connections right away and shows a "Waiting for a charger" notification (you can hide it by turning off the "Charger detection" category in Settings → Apps → Toggle Full Charge → Notifications)
+- Removed the "Keep charging at full" option (the limit is always restored when the battery reaches 100% while lifted)
 
 See [CHANGELOG.en.md](CHANGELOG.en.md) for earlier versions, and get the APK from the [latest release](https://github.com/nunnoo58/ToggleFullChargeForGalaxy/releases/latest).
 
@@ -139,28 +141,32 @@ The permission command prints nothing when it succeeds. Open the app, check that
   - 0 Off / 1 Maximum (`battery_protection_threshold`%) / 3 Basic / 4 Sleep time protection (One UI 9)
 - When you tap the widget, the app saves the current value, sets `protect_battery` to 0, and a foreground service monitors the battery.
 - The saved value is restored when any of the following happens:
-  - Battery reaches 100% or the full-charge state is detected (not when the "Keep charging at full" option is on)
+  - Battery reaches 100% or the full-charge state is detected
   - The set time runs out (3 hours by default)
   - The charger stays disconnected for 15 seconds or more (optional)
-  - The "Restore limit now" button in the notification is tapped, or the widget or app button is tapped again
+  - The "Restore limit" button in the notification is tapped, or the widget or app button is tapped again
   - The device reboots
+- An app that is not running cannot receive the charger connection signal, so when "Notify when a charger is connected" is on, a foreground service stays running to detect connections and disconnections. Android's scheduled jobs delay the charging state by up to 15 minutes, so they are not used.
 - If Battery protection is set to Maximum with a 100% limit, there is nothing to lift, so the app does not lift it and asks you to lower the limit in Settings first.
 
 ## TODO
 
 - [ ] Scheduled run test: the schedule is set again after a reboot (without opening the app)
 - [ ] Scheduled run test: the schedule is set again after the time or time zone changes
+- [ ] Charger notification test: the detection service starts automatically after a reboot (without opening the app)
+- [ ] Charger notification test: the notification changes when a real cable is unplugged and plugged in
 
 ## Known limitations
 
 - The "Restore if the charger is disconnected for 15 seconds or more" option waits 15 seconds after a disconnection before restoring. If the phone briefly shifts on a wireless charging pad and resumes charging within 15 seconds, the limit is not restored; if it stays off the pad longer, it is.
+- For a few seconds right after an app update, the detection service has not started yet, so connecting a charger during that time does not change the notification.
 - The timeout alarm runs without the exact alarm permission, so it may be a few minutes late. While charging, the app also checks on every battery status change.
 - If you change Battery Protection directly in Settings while the limit is lifted, the value from just before lifting is written back when restoring.
 - In v1.4.2 and earlier, entering an out-of-range maximum duration whose first digit is valid, such as 25, saves only the first digit (2). The screen shows 25 but 2 hours is applied, so enter a value from 1 to 24 only.
 
 ## Testing
 
-Results checked on a Galaxy S26 (One UI 9, v1.4.1–2.2.0), a Galaxy S23 (One UI 9, v1.4.3–1.5, 2.1.2), and a Galaxy Tab S8+ (One UI 8, v1.4.2, 2.1.2). Charger disconnection, 100% battery, and stalled charging were checked by simulating battery states with `adb shell dumpsys battery`.
+Results checked on a Galaxy S26 (One UI 9, v1.4.1–2.2.0), a Galaxy S23 (One UI 9, v1.4.3–1.5, 2.1.2, 2.3.0), and a Galaxy Tab S8+ (One UI 8, v1.4.2, 2.1.2). Charger disconnection and connection, 100% battery, and stalled charging were checked by simulating battery states with `adb shell dumpsys battery`.
 
 ### Done
 
@@ -197,11 +203,15 @@ Results checked on a Galaxy S26 (One UI 9, v1.4.1–2.2.0), a Galaxy S23 (One UI
 - [x] With limits of 85, 90, and 95%, the display is correct and the limit is kept after lifting and restoring (v2.1.1, S26)
 - [x] With a 100% limit, lifting is blocked and the app, toast, and widget show a hint; toasts are not cut off in any of the three languages (v2.1.1, S26)
 - [x] If the limit changes while the app is closed, tapping the widget acts on the current state and refreshes the widget (v2.1.1, S26)
-- [x] With "Keep charging at full" on, the limit stays lifted at 100% and in the full state; with it off, it is restored at 100% (v2.1.1, S26)
 - [x] Tapping the GitHub address on the About page opens the repository (v2.1.2, S26, S23, Tab S8+)
 - [x] Scheduled run: lifts the limit on the set days and time with the screen off, then sets the next scheduled run automatically (v2.2.0, S26)
 - [x] The days button shows Weekdays, Weekends, and Every day by name, and the days and time buttons are hidden when scheduling is off (v2.2.0, S26)
 - [x] The schedule is kept after an update (install over the existing app) (v2.2.0, S26)
+- [x] Connecting a charger changes the notification to "Limited to 80%" within 2 seconds; "Lift limit" lifts the limit, and while lifted "Restore limit" restores it (v2.3.0, S23)
+- [x] Disconnecting returns it to "Waiting for a charger", and the connected state stays shown after restoring or updating while connected (v2.3.0, S23)
+- [x] At 100% the notification has no button, and changing the limit in Settings updates the notification title right away (v2.3.0, S23)
+- [x] With the "Charger detection" notification category off, the connection notification still appears and disappears when disconnected (v2.3.0, S23)
+- [x] Turning off "Notify when a charger is connected" removes the detection service and notification, and turning it on starts them again right away (v2.3.0, S23)
 - [x] The app name is shown once, and status bar icons are dark in light mode (v1.5, S23)
 
 ## License and disclaimer

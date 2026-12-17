@@ -110,21 +110,22 @@ public class MainActivity extends Activity implements View.OnClickListener {
             }
         });
 
-        Switch keepFull = findViewById(R.id.keep_full);
-        keepFull.setChecked(ChargeLimiter.keepAfterFull(this));
-        keepFull.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton v, boolean on) {
-                ChargeLimiter.setKeepAfterFull(MainActivity.this, on);
-            }
-        });
-
         Switch unplug = findViewById(R.id.unplug);
         unplug.setChecked(ChargeLimiter.restoreOnUnplug(this));
         unplug.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton v, boolean on) {
                 ChargeLimiter.setRestoreOnUnplug(MainActivity.this, on);
+            }
+        });
+
+        Switch chargeNotice = findViewById(R.id.charge_notice);
+        chargeNotice.setChecked(ChargeLimiter.chargeNotice(this));
+        chargeNotice.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton v, boolean on) {
+                ChargeLimiter.setChargeNotice(MainActivity.this, on);
+                ChargeWatch.ensure(MainActivity.this);
             }
         });
 
@@ -211,6 +212,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
                 Settings.Global.getUriFor(ChargeLimiter.KEY_THRESHOLD), false, settingsObserver);
         // 강제 종료하면 알람이 지워지므로 앱을 열 때마다 예약을 다시 맞춤
         ChargeLimiter.reschedule(this);
+        ChargeWatch.ensure(this);
         refresh();
     }
 

@@ -4,6 +4,13 @@
 
 The APK for each version from v2.0 onward is available on the [Releases](https://github.com/nunnoo58/ToggleFullChargeForGalaxy/releases) page. Releases for v1.5.1 and earlier have been removed, so their APKs are no longer provided; only their change history is kept here.
 
+## v2.3.0 (2026-12-17)
+
+- Added the "Notify when a charger is connected" option (on by default): when you connect a charger, you can lift or restore the limit right from the notification ("Lift limit" while limited, "Restore limit" while lifted, no button at 100%)
+- Merged the app's notifications into one: it changes with the state to "Waiting for a charger", "Limited to 80%", or "Charging to 100%", and its text shows the battery level and details, such as "Battery 92% · Charger connected" (the restore button is renamed from "Restore limit now" to "Restore limit")
+- The app now stays running to detect charger connections right away and shows a "Waiting for a charger" notification (you can hide it by turning off the "Charger detection" category in Settings → Apps → Toggle Full Charge → Notifications)
+- Removed the "Keep charging at full" option (the limit is always restored when the battery reaches 100% while lifted)
+
 ## v2.2.1 (2026-12-03)
 
 - Added an update check: checks once a day when the app opens, and shows "A new version is available." at the bottom of the screen if there is one

@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/** 시간 초과 알람, 알림의 '지금 제한 복구' 버튼, 재부팅, 예약 실행 알람을 처리 */
+/** 시간 초과 알람, 알림의 '지금 제한 복구'·'제한' 버튼, 재부팅, 예약 실행 알람을 처리 */
 public class ActionReceiver extends BroadcastReceiver {
 
     public static final String ACTION_RESTORE = "app.togglefullcharge.RESTORE";
@@ -23,6 +23,8 @@ public class ActionReceiver extends BroadcastReceiver {
             ChargeWidgetProvider.updateAll(ctx);
             // 재부팅하면 알람이 지워지므로 예약을 다시 맞춤
             if (!ACTION_RESTORE.equals(action)) ChargeLimiter.reschedule(ctx);
+            // 감지 서비스는 잠금 해제 후에만 실행할 수 있음
+            if (Intent.ACTION_BOOT_COMPLETED.equals(action)) ChargeWatch.ensure(ctx);
         } else if (ACTION_SCHEDULE.equals(action)) {
             ChargeLimiter.reschedule(ctx);
             ctx.startForegroundService(new Intent(ctx, BoostService.class)
@@ -31,6 +33,7 @@ public class ActionReceiver extends BroadcastReceiver {
                 || Intent.ACTION_TIMEZONE_CHANGED.equals(action)
                 || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
             ChargeLimiter.reschedule(ctx);
+            if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) ChargeWatch.ensure(ctx);
         }
     }
 }

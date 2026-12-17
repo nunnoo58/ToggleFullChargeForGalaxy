@@ -1,9 +1,5 @@
 package app.togglefullcharge;
 
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.app.Service;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -16,9 +12,6 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.widget.Toast;
 
-import java.text.DateFormat;
-import java.util.Date;
-
 /**
  * 제한 해제 상태 동안만 실행되는 포그라운드 서비스.
  * 배터리 상태를 감시하다가 완충 / 시간 초과 / (옵션) 분리 시 원래 제한으로 복구한다.
@@ -28,8 +21,6 @@ public class BoostService extends Service {
     public static final String ACTION_TOGGLE = "app.togglefullcharge.TOGGLE";
     public static final String ACTION_START = "app.togglefullcharge.START";
 
-    private static final String CHANNEL = "boost";
-    private static final int NOTI_ID = 1;
     /** 제한 해제 후 이 시간이 지나도 충전이 재개되지 않으면 케이블 재연결 안내 */
     private static final long STALL_HINT_MS = 90_000L;
     /** 분리 후 이 시간 안에 다시 연결되면 복구하지 않음 (무선 패드에서 잠깐 어긋나는 경우) */
@@ -50,7 +41,10 @@ public class BoostService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         // getForegroundService로 시작되면 5초 안에 startForeground를 반드시 호출해야 함
-        goForeground(getString(R.string.noti_checking));
+        StatusNotification.checking = true;
+        startForeground(StatusNotification.ID, StatusNotification.build(this, false),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+        StatusNotification.checking = false;
 
         String action = intent != null ? intent.getAction() : null;
         if (ACTION_TOGGLE.equals(action) && ChargeLimiter.isActive(this)) {
@@ -107,9 +101,8 @@ public class BoostService extends Service {
         int status = i.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN);
         boolean plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
 
-        // 1) 완충 감지 (완충 후 유지 옵션을 켜면 시간 초과까지 유지)
-        if ((pct >= 100 || status == BatteryManager.BATTERY_STATUS_FULL)
-                && !ChargeLimiter.keepAfterFull(this)) {
+        // 1) 완충 감지
+        if (pct >= 100 || status == BatteryManager.BATTERY_STATUS_FULL) {
             finishWith(getString(R.string.restore_full));
             return;
         }
@@ -135,7 +128,7 @@ public class BoostService extends Service {
         } else if (stallHintShown && status == BatteryManager.BATTERY_STATUS_CHARGING) {
             stallHintShown = false;
         }
-        updateNotification(pct >= 0 ? pct + "%" + (hint != null ? " · " + hint : "") : hint);
+        updateNotification(hint);
     }
 
     private void finishWith(String msg) {
@@ -146,44 +139,15 @@ public class BoostService extends Service {
 
     // ---------- 알림 ----------
 
-    private void goForeground(String text) {
-        // 이미 있는 채널이면 이름만 갱신됨 (앱 언어를 바꾼 경우 반영)
-        getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(
-                CHANNEL, getString(R.string.noti_channel), NotificationManager.IMPORTANCE_LOW));
-        startForeground(NOTI_ID, build(text), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
-    }
-
-    private void updateNotification(String extra) {
-        String until = DateFormat.getTimeInstance(DateFormat.SHORT)
-                .format(new Date(ChargeLimiter.endAt(this)));
-        String text = getString(ChargeLimiter.keepAfterFull(this) ? R.string.noti_text_keep : R.string.noti_text, until)
-                + (extra != null ? " · " + extra : "");
-        getSystemService(NotificationManager.class).notify(NOTI_ID, build(text));
-    }
-
-    private Notification build(String text) {
-        Intent restore = new Intent(this, ActionReceiver.class).setAction(ActionReceiver.ACTION_RESTORE);
-        PendingIntent restorePi = PendingIntent.getBroadcast(this, 2, restore,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        PendingIntent openPi = PendingIntent.getActivity(this, 3,
-                new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
-
-        return new Notification.Builder(this, CHANNEL)
-                .setSmallIcon(R.drawable.ic_bolt)
-                .setContentTitle(getString(R.string.noti_title))
-                .setContentText(text)
-                .setStyle(new Notification.BigTextStyle().bigText(text))
-                .setOngoing(true)
-                .setContentIntent(openPi)
-                .addAction(new Notification.Action.Builder(null, getString(R.string.btn_restore), restorePi).build())
-                .build();
+    private void updateNotification(String hint) {
+        StatusNotification.boostHint = hint;
+        StatusNotification.update(this, false);
     }
 
     // ---------- 기타 ----------
 
     private void stopSelfNow() {
-        stopForeground(STOP_FOREGROUND_REMOVE);
-        stopSelf();
+        stopSelf();  // 알림 정리는 onDestroy에서 (복구 버튼 등으로 밖에서 멈춰도 같은 처리)
     }
 
     private void toast(String msg) {
@@ -204,6 +168,13 @@ public class BoostService extends Service {
 
     @Override
     public void onDestroy() {
+        StatusNotification.boostHint = null;
+        // 감지 서비스가 알림을 이어받게 한 뒤 이 서비스의 알림을 정리.
+        // 연결된 채라 감지 서비스도 같은 번호를 쓰면 지우지 않고 떼어 놓기만 함
+        ChargeWatch w = ChargeWatch.instance;
+        if (w != null) w.refresh(false);
+        stopForeground(w != null && StatusNotification.usesMainId(this)
+                ? STOP_FOREGROUND_DETACH : STOP_FOREGROUND_REMOVE);
         handler.removeCallbacks(unplugRestore);
         if (batteryReceiver != null) {
             unregisterReceiver(batteryReceiver);

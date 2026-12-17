@@ -32,10 +32,10 @@ public final class ChargeLimiter {
     private static final String P_END_AT = "end_at";
     private static final String P_HOURS = "hours";
     private static final String P_UNPLUG = "restore_on_unplug";
-    private static final String P_KEEP_FULL = "keep_after_full";
     private static final String P_SCHEDULE = "schedule";
     private static final String P_SCHEDULE_DAYS = "schedule_days";
     private static final String P_SCHEDULE_MINUTE = "schedule_minute";
+    private static final String P_CHARGE_NOTICE = "charge_notice";
 
     public enum StartResult { STARTED, NO_PERMISSION, UNSUPPORTED, ALREADY_UNLIMITED, LIMIT_FULL, ALREADY_ACTIVE, FAILED }
 
@@ -114,10 +114,6 @@ public final class ChargeLimiter {
     public static boolean restoreOnUnplug(Context ctx) { return prefs(ctx).getBoolean(P_UNPLUG, false); }
     public static void setRestoreOnUnplug(Context ctx, boolean v) { prefs(ctx).edit().putBoolean(P_UNPLUG, v).apply(); }
 
-    /** 켜면 100%에 도달해도 복구하지 않고 최대 유지 시간이 끝날 때 복구 */
-    public static boolean keepAfterFull(Context ctx) { return prefs(ctx).getBoolean(P_KEEP_FULL, false); }
-    public static void setKeepAfterFull(Context ctx, boolean v) { prefs(ctx).edit().putBoolean(P_KEEP_FULL, v).apply(); }
-
     /** 예약 실행. 요일은 Calendar.DAY_OF_WEEK 값을 비트로 묶음 (기본: 토·일 오전 6시) */
     public static boolean scheduleOn(Context ctx) { return prefs(ctx).getBoolean(P_SCHEDULE, false); }
     public static void setScheduleOn(Context ctx, boolean v) { prefs(ctx).edit().putBoolean(P_SCHEDULE, v).apply(); }
@@ -130,6 +126,10 @@ public final class ChargeLimiter {
     /** 하루 중 실행 시각(0시부터 분 단위) */
     public static int scheduleMinute(Context ctx) { return prefs(ctx).getInt(P_SCHEDULE_MINUTE, 6 * 60); }
     public static void setScheduleMinute(Context ctx, int m) { prefs(ctx).edit().putInt(P_SCHEDULE_MINUTE, m).apply(); }
+
+    /** 충전기 연결 시 알림 (기본 켜짐) */
+    public static boolean chargeNotice(Context ctx) { return prefs(ctx).getBoolean(P_CHARGE_NOTICE, true); }
+    public static void setChargeNotice(Context ctx, boolean v) { prefs(ctx).edit().putBoolean(P_CHARGE_NOTICE, v).apply(); }
 
     // ---------- 동작 ----------
 
