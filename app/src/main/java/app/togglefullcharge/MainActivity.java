@@ -4,6 +4,8 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.LocaleManager;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.DialogInterface;
@@ -59,6 +61,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
     private EditText hours;
     private Button scheduleDays;
     private Button scheduleTime;
+    private Button hideUnplugged;
 
     // 리스너는 약한 참조로 등록되므로 필드로 붙잡아 둠
     private final SharedPreferences.OnSharedPreferenceChangeListener stateListener =
@@ -126,6 +129,16 @@ public class MainActivity extends Activity implements View.OnClickListener {
             public void onCheckedChanged(CompoundButton v, boolean on) {
                 ChargeLimiter.setChargeNotice(MainActivity.this, on);
                 ChargeWatch.ensure(MainActivity.this);
+            }
+        });
+
+        hideUnplugged = findViewById(R.id.hide_unplugged);
+        hideUnplugged.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+                        .putExtra(Settings.EXTRA_CHANNEL_ID, StatusNotification.CH_WATCH));
             }
         });
 
@@ -363,6 +376,13 @@ public class MainActivity extends Activity implements View.OnClickListener {
                     android.text.format.DateFormat.format(pattern, next)));
         }
         status.setText(sb);
+
+        // 감지 중 카테고리를 끄면 충전기를 뽑은 동안 알림이 보이지 않음 (설정에서 돌아오면 onResume이 다시 부름)
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        NotificationChannel watch = nm.getNotificationChannel(StatusNotification.CH_WATCH);
+        boolean watchShown = ChargeLimiter.chargeNotice(this) && nm.areNotificationsEnabled()
+                && (watch == null || watch.getImportance() != NotificationManager.IMPORTANCE_NONE);
+        hideUnplugged.setVisibility(watchShown ? View.VISIBLE : View.GONE);
 
         // 예약 요일·시각 버튼 (설정이 바뀌면 상태 변경 리스너가 이 함수를 다시 부름)
         int days = ChargeLimiter.scheduleDays(this);

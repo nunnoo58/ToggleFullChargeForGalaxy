@@ -1,5 +1,6 @@
 package app.togglefullcharge;
 
+import android.app.NotificationManager;
 import android.app.Service;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -28,6 +29,11 @@ public class BoostService extends Service {
 
     private BroadcastReceiver batteryReceiver;
     private boolean wasPlugged = false;
+    /** 알림 번호를 옮길 때 씀. 실행 중이 아니면 null */
+    static volatile BoostService instance;
+    /** 이 서비스가 포그라운드 알림으로 쓰는 번호 */
+    private int fgId;
+
     private long startedAt;
     private boolean stallHintShown = false;
 
@@ -41,8 +47,10 @@ public class BoostService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         // getForegroundService로 시작되면 5초 안에 startForeground를 반드시 호출해야 함
+        instance = this;
         StatusNotification.checking = true;
-        startForeground(StatusNotification.ID, StatusNotification.build(this, false),
+        fgId = StatusNotification.currentId();
+        startForeground(fgId, StatusNotification.build(this, false),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         StatusNotification.checking = false;
 
@@ -144,6 +152,21 @@ public class BoostService extends Service {
         StatusNotification.update(this, false);
     }
 
+    /**
+     * 알림 번호가 바뀌었으면 새 번호로 옮김(이전 번호는 다른 서비스가 쓰지 않을 때 시스템이 지움).
+     * post면 번호가 같아도 내용을 다시 냄 (감지 서비스가 없어 대신 그릴 곳이 없을 때)
+     */
+    void refresh(boolean post) {
+        int id = StatusNotification.currentId();
+        if (id != fgId) {
+            startForeground(id, StatusNotification.build(this, false),
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            fgId = id;
+        } else if (post) {
+            getSystemService(NotificationManager.class).notify(id, StatusNotification.build(this, false));
+        }
+    }
+
     // ---------- 기타 ----------
 
     private void stopSelfNow() {
@@ -168,13 +191,13 @@ public class BoostService extends Service {
 
     @Override
     public void onDestroy() {
+        instance = null;
         StatusNotification.boostHint = null;
         // 감지 서비스가 알림을 이어받게 한 뒤 이 서비스의 알림을 정리.
-        // 연결된 채라 감지 서비스도 같은 번호를 쓰면 지우지 않고 떼어 놓기만 함
+        // 감지 서비스도 같은 번호를 쓰므로 지우지 않고 떼어 놓기만 함
         ChargeWatch w = ChargeWatch.instance;
         if (w != null) w.refresh(false);
-        stopForeground(w != null && StatusNotification.usesMainId(this)
-                ? STOP_FOREGROUND_DETACH : STOP_FOREGROUND_REMOVE);
+        stopForeground(w != null ? STOP_FOREGROUND_DETACH : STOP_FOREGROUND_REMOVE);
         handler.removeCallbacks(unplugRestore);
         if (batteryReceiver != null) {
             unregisterReceiver(batteryReceiver);

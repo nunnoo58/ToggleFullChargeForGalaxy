@@ -19,6 +19,7 @@
     <string name="unplug_option">充電器を15秒以上外したら制限を戻す</string>
     <string name="schedule_option">決まった曜日・時刻に自動で実行</string>
     <string name="charge_notice_option">充電器の接続時に通知</string>
+    <string name="hide_unplugged">充電器を外しているときの通知を隠す</string>
     <string name="charge_noti_channel">充電器の接続</string>
     <string name="charge_noti_title">充電器が接続されました</string>
     <string name="btn_lift">制限を解除</string>

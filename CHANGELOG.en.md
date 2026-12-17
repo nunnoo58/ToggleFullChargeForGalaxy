@@ -4,6 +4,11 @@
 
 The APK for each version from v2.0 onward is available on the [Releases](https://github.com/nunnoo58/ToggleFullChargeForGalaxy/releases) page. Releases for v1.5.1 and earlier have been removed, so their APKs are no longer provided; only their change history is kept here.
 
+## v2.3.1 (2026-12-17)
+
+- All notifications while unplugged now go to the "Charger detection" category: turn it off to see no notification while unplugged; it shows again when you connect a charger (including when the limit is lifted)
+- Added a "Hide the notification while unplugged" button to the app: it opens the "Charger detection" category settings directly, and disappears once the category is off
+
 ## v2.3.0 (2026-12-17)
 
 - Added the "Notify when a charger is connected" option (on by default): when you connect a charger, you can lift or restore the limit right from the notification ("Lift limit" while limited, "Restore limit" while lifted, no button at 100%)

@@ -28,6 +28,7 @@
     <string name="unplug_option">Restore if the charger is disconnected for 15 seconds or more</string>
     <string name="schedule_option">Run automatically on the set days and time</string>
     <string name="charge_notice_option">Notify when a charger is connected</string>
+    <string name="hide_unplugged">Hide the notification while unplugged</string>
     <string name="charge_noti_channel">Charger connection</string>
     <string name="charge_noti_title">Charger connected</string>
     <string name="btn_lift">Lift limit</string>

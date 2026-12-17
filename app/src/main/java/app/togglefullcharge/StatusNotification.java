@@ -14,15 +14,17 @@ import java.util.Date;
 
 /**
  * 앱의 알림 하나. 상태에 따라 내용을 바꾼다: 감지 중 → 제한 중(충전기 연결됨) → 제한 해제 중.
- * 제한 중·제한 해제 중은 ID, 감지 중은 ChargeWatch.WATCH_ID를 쓴다. 감지 중 카테고리를 꺼 두면
- * 그 채널로 바꾸는 알림은 시스템이 무시해 이전 내용이 남으므로, 번호를 옮겨 이전 알림을 지운다.
+ * 감지 서비스가 도는 동안 충전기를 뽑은 상태의 알림은 모두 감지 중 카테고리(CH_WATCH)와
+ * ChargeWatch.WATCH_ID로 보내, 사용자가 그 카테고리 하나만 끄면 뽑은 동안 아무 알림도 보이지 않게 한다.
+ * 꺼 둔 카테고리로 바꾸는 알림은 시스템이 무시해 이전 내용이 남으므로, 번호를 옮겨 이전 알림을 지운다.
+ * 포그라운드 서비스(ChargeWatch, BoostService)는 둘 다 currentId()를 따라 같은 번호를 쓴다.
  */
 final class StatusNotification {
 
     static final int ID = 1;
     private static final String CH_BOOST = "boost";
     private static final String CH_NOTICE = "charge";
-    private static final String CH_WATCH = "watch";
+    static final String CH_WATCH = "watch";
 
     /** 충전기 연결 여부. 감지 서비스가 시작할 때 읽고 연결·분리 방송으로 갱신 */
     static volatile boolean plugged = false;
@@ -33,11 +35,15 @@ final class StatusNotification {
 
     private StatusNotification() {}
 
-    /** 현재 상태로 알림을 다시 그림. 감지 서비스가 있으면 알림 번호 전환까지 맡김 */
+    /**
+     * 현재 상태로 알림을 다시 그림. 번호가 바뀌면 두 서비스 모두 새 번호로 옮김.
+     * 제한 해제 서비스를 먼저 조용히 옮긴 뒤 감지 서비스가 최종 내용(소리 포함)을 냄
+     */
     static void update(Context ctx, boolean alert) {
         ChargeWatch w = ChargeWatch.instance;
+        BoostService s = BoostService.instance;
+        if (s != null) s.refresh(w == null);
         if (w != null) w.refresh(alert);
-        else ctx.getSystemService(NotificationManager.class).notify(ID, build(ctx, alert));
     }
 
     /**
@@ -64,9 +70,13 @@ final class StatusNotification {
                 && mode != ChargeLimiter.MODE_UNSUPPORTED && !ChargeLimiter.isLimitFull(ctx, mode);
     }
 
-    /** 제한 해제 중이거나 충전기가 연결돼 있으면 ID, 감지 중이면 감지 서비스의 번호를 씀 */
-    static boolean usesMainId(Context ctx) {
-        return plugged || ChargeLimiter.isActive(ctx);
+    /** 감지 서비스가 돌고 충전기가 뽑혀 있음: 감지 중 카테고리로 보냄 */
+    static boolean unplugged() {
+        return ChargeWatch.instance != null && !plugged;
+    }
+
+    static int currentId() {
+        return unplugged() ? ChargeWatch.WATCH_ID : ID;
     }
 
     /**
@@ -128,6 +138,7 @@ final class StatusNotification {
             channel = CH_WATCH;
             title = ctx.getString(R.string.watch_text);
         }
+        if (unplugged()) channel = CH_WATCH;
 
         Notification.Builder b = new Notification.Builder(ctx, channel)
                 .setSmallIcon(R.drawable.ic_bolt)

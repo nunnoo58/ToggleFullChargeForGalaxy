@@ -19,6 +19,7 @@
     <string name="unplug_option">충전기를 15초 이상 분리하면 복구</string>
     <string name="schedule_option">정해진 요일·시각에 자동 실행</string>
     <string name="charge_notice_option">충전기 연결 시 알림</string>
+    <string name="hide_unplugged">충전기를 뽑았을 때 알림 숨기기</string>
     <string name="charge_noti_channel">충전기 연결</string>
     <string name="charge_noti_title">충전기 연결됨</string>
     <string name="btn_lift">제한 해제</string>

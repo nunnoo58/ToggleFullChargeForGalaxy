@@ -10,12 +10,10 @@ An app that mimics the Mac's "Charge to Full Now" feature on Galaxy devices. Tap
 - Tested on: Galaxy S23, S26 (One UI 9), Galaxy Tab S8+ (One UI 8)
 - The app is available in Korean, English, and Japanese. Choose the language from the menu (≡) → Languages... By default it follows the phone's language, and it uses English for other languages.
 
-## Latest version: v2.3.0
+## Latest version: v2.3.1
 
-- Added the "Notify when a charger is connected" option (on by default): when you connect a charger, you can lift or restore the limit right from the notification ("Lift limit" while limited, "Restore limit" while lifted, no button at 100%)
-- Merged the app's notifications into one: it changes with the state to "Waiting for a charger", "Limited to 80%", or "Charging to 100%", and its text shows the battery level and details, such as "Battery 92% · Charger connected" (the restore button is renamed from "Restore limit now" to "Restore limit")
-- The app now stays running to detect charger connections right away and shows a "Waiting for a charger" notification (you can hide it by turning off the "Charger detection" category in Settings → Apps → Toggle Full Charge → Notifications)
-- Removed the "Keep charging at full" option (the limit is always restored when the battery reaches 100% while lifted)
+- All notifications while unplugged now go to the "Charger detection" category: turn it off to see no notification while unplugged; it shows again when you connect a charger (including when the limit is lifted)
+- Added a "Hide the notification while unplugged" button to the app: it opens the "Charger detection" category settings directly, and disappears once the category is off
 
 See [CHANGELOG.en.md](CHANGELOG.en.md) for earlier versions, and get the APK from the [latest release](https://github.com/nunnoo58/ToggleFullChargeForGalaxy/releases/latest).
 
@@ -146,7 +144,7 @@ The permission command prints nothing when it succeeds. Open the app, check that
   - The charger stays disconnected for 15 seconds or more (optional)
   - The "Restore limit" button in the notification is tapped, or the widget or app button is tapped again
   - The device reboots
-- An app that is not running cannot receive the charger connection signal, so when "Notify when a charger is connected" is on, a foreground service stays running to detect connections and disconnections. Android's scheduled jobs delay the charging state by up to 15 minutes, so they are not used.
+- An app that is not running cannot receive the charger connection signal, so when "Notify when a charger is connected" is on, a foreground service stays running to detect connections and disconnections. Android's scheduled jobs delay the charging state by up to 15 minutes, so they are not used. A running service must show a notification, so all notifications while unplugged go to the "Charger detection" category, and turning off just that category hides them.
 - If Battery protection is set to Maximum with a 100% limit, there is nothing to lift, so the app does not lift it and asks you to lower the limit in Settings first.
 
 ## TODO
@@ -166,7 +164,7 @@ The permission command prints nothing when it succeeds. Open the app, check that
 
 ## Testing
 
-Results checked on a Galaxy S26 (One UI 9, v1.4.1–2.2.0), a Galaxy S23 (One UI 9, v1.4.3–1.5, 2.1.2, 2.3.0), and a Galaxy Tab S8+ (One UI 8, v1.4.2, 2.1.2). Charger disconnection and connection, 100% battery, and stalled charging were checked by simulating battery states with `adb shell dumpsys battery`.
+Results checked on a Galaxy S26 (One UI 9, v1.4.1–2.3.0), a Galaxy S23 (One UI 9, v1.4.3–1.5, 2.1.2, 2.3.0–2.3.1), and a Galaxy Tab S8+ (One UI 8, v1.4.2, 2.1.2, 2.3.0). Charger disconnection and connection, 100% battery, and stalled charging were checked by simulating battery states with `adb shell dumpsys battery`.
 
 ### Done
 
@@ -212,6 +210,9 @@ Results checked on a Galaxy S26 (One UI 9, v1.4.1–2.2.0), a Galaxy S23 (One UI
 - [x] At 100% the notification has no button, and changing the limit in Settings updates the notification title right away (v2.3.0, S23)
 - [x] With the "Charger detection" notification category off, the connection notification still appears and disappears when disconnected (v2.3.0, S23)
 - [x] Turning off "Notify when a charger is connected" removes the detection service and notification, and turning it on starts them again right away (v2.3.0, S23)
+- [x] Unplugging while the limit is lifted moves the notification to the "Charger detection" category, and reconnecting brings back the usual notification; there is always only one notification (v2.3.1, S23)
+- [x] Turning off the category with the "Hide the notification while unplugged" button hides the button, shows no notification while unplugged (idle or lifted), and shows it again when connected (v2.3.1, S23)
+- [x] With "Notify when a charger is connected" off, the notification while the limit is lifted stays shown after unplugging (v2.3.1, S23)
 - [x] The app name is shown once, and status bar icons are dark in light mode (v1.5, S23)
 
 ## License and disclaimer

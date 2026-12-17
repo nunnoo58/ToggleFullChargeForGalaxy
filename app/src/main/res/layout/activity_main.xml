@@ -108,6 +108,13 @@
             android:layout_marginTop="8dp"
             android:text="@string/charge_notice_option" />
 
+        <!-- 감지 중 카테고리가 켜져 있을 때만 표시 -->
+        <Button
+            android:id="@+id/hide_unplugged"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/hide_unplugged" />
+
         <Switch
             android:id="@+id/schedule"
             android:layout_width="match_parent"

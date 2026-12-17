@@ -102,7 +102,7 @@ public class ChargeWatch extends Service {
      * (이미 포그라운드인 서비스라 백그라운드에서도 호출 가능)
      */
     void refresh(boolean alert) {
-        int id = StatusNotification.usesMainId(this) ? StatusNotification.ID : WATCH_ID;
+        int id = StatusNotification.currentId();
         if (id != currentId) {
             startForeground(id, StatusNotification.build(this, alert),
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
@@ -122,10 +122,11 @@ public class ChargeWatch extends Service {
             ChargeLimiter.unlisten(this, stateListener);
             getContentResolver().unregisterContentObserver(settingsObserver);
         }
-        if (currentId == StatusNotification.ID && ChargeLimiter.isActive(this)) {
+        BoostService s = BoostService.instance;
+        if (s != null) {
             // 제한 해제 서비스가 같은 알림을 쓰고 있으므로 지우지 않고 그 내용으로 되돌림
             stopForeground(STOP_FOREGROUND_DETACH);
-            StatusNotification.update(this, false);
+            s.refresh(true);
         } else {
             stopForeground(STOP_FOREGROUND_REMOVE);
         }
